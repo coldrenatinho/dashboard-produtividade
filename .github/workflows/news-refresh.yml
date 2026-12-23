@@ -1,0 +1,58 @@
+name: Atualizar notícias públicas
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: news-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Testar parser
+        run: node --test news.test.js
+      - name: Atualizar RSS oficial
+        run: node refresh-news.mjs
+      - name: Publicar somente o JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/news.json
+          if git diff --cached --quiet; then
+            echo "Sem novas manchetes."
+          else
+            git commit -m "Atualizar notícias oficiais"
+            git push origin HEAD:main
+          fi
+      - name: Solicitar reconstrução do Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent
+      - name: Confirmar JSON publicado
+        shell: bash
+        run: |
+          url="https://coldrenatinho.github.io/dashboard-produtividade/news.json"
+          expected=$(sha256sum docs/news.json | cut -d' ' -f1)
+          for attempt in {1..20}; do
+            if curl --proto '=https' -fsSL --compressed --max-time 10 -H 'Cache-Control: no-cache' "${url}?run=${GITHUB_RUN_ID}&attempt=${attempt}" -o /tmp/news-online.json &&
+              printf '%s  /tmp/news-online.json\n' "$expected" | sha256sum --check --status; then
+              echo "Feed público confirmado."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::O feed publicado não corresponde ao conteúdo atualizado."
+          exit 1
