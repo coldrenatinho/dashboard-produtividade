@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://pxueokuqwfuzesnlemzd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Central | Produtividade</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brandmark">P</span><div><strong>Central</strong><small>PRODUTIVIDADE PESSOAL</small></div></div><div class="top-actions"><span id="mode" class="pill neutral">Acesso protegido</span><button id="logout" class="secondary" hidden>Sair</button></div></header>
+<main>
+<section id="login" class="welcome">
+<div class="intro"><span class="eyebrow">SEU DIA EM UM SÓ LUGAR</span><h1>Menos ruído.<br>Mais progresso.</h1><p>Visualize prioridades, projetos, estudos, hábitos e automações em uma interface única.</p><div class="security">🔒 Dados privados no Supabase. O site não contém dados pessoais nem armazena suas credenciais.</div></div>
+<div class="login-card"><h2>Acessar painel</h2><p>Use sua conta de autenticação criada especificamente para este painel.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="seu@email.com"><label for="password">Senha</label><input id="password" name="password" type="password" required autocomplete="current-password"><button id="signin" type="submit">Entrar no painel</button></form><p id="loginError" role="alert" class="error"></p><button id="demo" class="secondary full">Ver demonstração com dados fictícios</button><small>O acesso real só funciona depois que sua conta verificada é autorizada no banco.</small></div>
+</section>
+<section id="dashboard" hidden>
+<div class="heading"><div><span class="eyebrow" id="todayDate"></span><h1>Visão geral</h1><p id="updated">Indicadores das suas áreas de vida.</p></div><button id="reload" class="secondary">Atualizar dados</button></div>
+<div id="banner" class="banner" role="status" hidden></div>
+<div class="kpis" id="kpis"></div>
+<div class="columns"><section class="card"><div class="cardhead"><h2>Prioridades de hoje</h2><span id="todayCount" class="pill"></span></div><div id="todayTasks"></div></section><section class="card"><div class="cardhead"><h2>Tarefas por área</h2></div><div id="areas"></div></section></div>
+<section class="card"><div class="cardhead"><h2>Todas as tarefas</h2><div class="filters"><input type="search" id="search" aria-label="Pesquisar tarefa" placeholder="Buscar tarefa"><select id="areaFilter" aria-label="Filtrar área"><option value="">Todas as áreas</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option value="pendente">Pendente</option><option value="em_andamento">Em andamento</option><option value="aguardando">Aguardando</option><option value="concluida">Concluída</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Área</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead><tbody id="taskTable"></tbody></table></div><small id="taskCount"></small></section>
+<div class="columns"><section class="card"><h2>Projetos e progresso</h2><div id="projects"></div></section><section class="card"><h2>Rotinas e automações</h2><div id="routines"></div></section></div>
+<div class="columns"><section class="card"><h2>Oportunidades</h2><div id="opportunities"></div></section><section class="card"><h2>Hábitos</h2><div id="habits"></div></section></div>
+<footer>Atualizações dependem dos dados no Supabase. A sincronização contínua com Notion e n8n é uma etapa separada.</footer>
+</section>
+</main>
+</body>
+</html>
