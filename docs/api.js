@@ -20,6 +20,53 @@ async function request(path, token, body) {
 export const login = (email, password) => request('/auth/v1/token?grant_type=password', null, { email, password });
 export const logout = token => request('/auth/v1/logout?scope=local', token, {});
 
+const googleFlowKey = 'central-google-pkce-v1';
+const googleRedirect = 'https://coldrenatinho.github.io/dashboard-produtividade/';
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+
+export async function googleAvailable() {
+  const settings = await request('/auth/v1/settings', null);
+  return settings?.external?.google === true;
+}
+
+// The verifier exists only in this tab, until the callback consumes it.
+export async function beginGoogle() {
+  if (location.origin !== new URL(googleRedirect).origin ||
+      !['/dashboard-produtividade/', '/dashboard-produtividade/index.html'].includes(location.pathname)) throw new Error();
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  sessionStorage.setItem(googleFlowKey, JSON.stringify({ verifier, created: Date.now() }));
+  const url = new URL(CONFIG.url + '/auth/v1/authorize');
+  url.search = new URLSearchParams({ provider: 'google', redirect_to: googleRedirect,
+    code_challenge: b64url(new Uint8Array(hash)), code_challenge_method: 's256', prompt: 'select_account' }).toString();
+  location.assign(url.href);
+}
+
+export function takeGoogleCallback() {
+  const url = new URL(location.href);
+  const isCallback = url.searchParams.has('code') || url.searchParams.has('error') ||
+    url.hash.includes('error=') || url.hash.includes('access_token=');
+  if (!isCallback) return null;
+  // Strip all sensitive callback fields before loading any account data.
+  const code = url.searchParams.get('code');
+  const good = !!code && !url.searchParams.has('error') && !url.hash;
+  history.replaceState(null, '', url.pathname);
+  let flow;
+  try {
+    const raw = sessionStorage.getItem(googleFlowKey);
+    sessionStorage.removeItem(googleFlowKey);
+    flow = JSON.parse(raw);
+  } catch { return { error: true }; }
+  if (!good || !flow || !/^[A-Za-z0-9_-]{43}$/.test(flow.verifier) ||
+      !Number.isFinite(flow.created) || Date.now() < flow.created || Date.now() - flow.created > 10 * 60 * 1000)
+    return { error: true };
+  return { code, verifier: flow.verifier };
+}
+
+export const exchangeGoogle = ({ code, verifier }) => request('/auth/v1/token?grant_type=pkce', null,
+  { auth_code: code, code_verifier: verifier });
+
+
 export async function load(token) {
   const access = await request('/rest/v1/dashboard_acesso_web?select=permitido', token);
   if (access?.length !== 1 || access[0].permitido !== true) throw Object.assign(new Error(), { status: 403 });

@@ -428,9 +428,71 @@ $('taskForm').onsubmit = e => {
   }, editing);
 };
 
+async function updateGoogleAvailability() {
+  $('googleLogin').disabled = true;
+  $('googleStatus').textContent = 'Verificando disponibilidade do Google…';
+  try {
+    const available = await api.googleAvailable();
+    if (!$('auth').open) return;
+    $('googleLogin').disabled = !available || $('signin').disabled;
+    $('googleStatus').textContent = available ? 'Use a conta Google autorizada.' : 'Login Google ainda não ativado. Use e-mail e senha.';
+  } catch {
+    if ($('auth').open) $('googleStatus').textContent = 'Google indisponível. Use e-mail e senha.';
+  }
+}
+
 function openLogin(message = '') {
   $('loginError').textContent = message;
-  $('auth').showModal();
+  if (!$('auth').open) $('auth').showModal();
+  updateGoogleAvailability();
+}
+
+async function activateSession(session, g) {
+  if (g !== generation) return;
+  if (!session.access_token || !Number.isFinite(session.expires_in) || session.expires_in <= 0) throw new Error();
+  const loaded = await api.load(session.access_token);
+  if (g !== generation) return;
+  data = loaded;
+  token = session.access_token;
+  lastUpdate = new Date();
+  expiry = setTimeout(() => exitSession('Sessão expirada. Entre novamente.'), (session.expires_in - 1) * 1000);
+  if ($('auth').open) $('auth').close();
+  $('toast').hidden = true;
+  banner();
+  navigate('overview');
+}
+
+$('googleLogin').onclick = async () => {
+  if ($('googleLogin').disabled || $('signin').disabled) return;
+  $('googleLogin').disabled = $('signin').disabled = true;
+  $('loginError').textContent = '';
+  try { await api.beginGoogle(); }
+  catch {
+    $('signin').disabled = false;
+    $('loginError').textContent = 'Não foi possível iniciar o login Google. Use e-mail e senha.';
+    updateGoogleAvailability();
+  }
+};
+
+async function completeGoogleLogin() {
+  const callback = api.takeGoogleCallback();
+  if (!callback) return;
+  if (callback.error) return openLogin('Não foi possível concluir o login Google. Inicie novamente.');
+  const g = ++generation;
+  openLogin();
+  $('signin').disabled = $('googleLogin').disabled = true;
+  $('loginError').textContent = 'Concluindo autenticação…';
+  let session;
+  try {
+    session = await api.exchangeGoogle(callback);
+    await activateSession(session, g);
+  } catch (error) {
+    if (g === generation) $('loginError').textContent = error.status === 403 ?
+      'Conta ainda não autorizada para este painel.' : 'Não foi possível concluir o login Google. Inicie novamente.';
+  } finally {
+    if (session?.access_token && session.access_token !== token) api.logout(session.access_token).catch(() => {});
+    if (g === generation) { $('signin').disabled = false; if ($('auth').open) updateGoogleAvailability(); }
+  }
 }
 function exitSession(message) {
   generation++;
@@ -461,32 +523,21 @@ $('loginForm').onsubmit = async e => {
   e.preventDefault();
   if ($('signin').disabled) return;
   const g = ++generation;
-  $('signin').disabled = true;
+  $('signin').disabled = $('googleLogin').disabled = true;
   $('loginError').textContent = '';
   let session;
   try {
     const pending = api.login($('email').value.trim(), $('password').value);
     $('password').value = '';
     session = await pending;
-    if (g !== generation) return;
-    if (!session.access_token || !Number.isFinite(session.expires_in) || session.expires_in <= 0) throw new Error();
-    const loaded = await api.load(session.access_token);
-    if (g !== generation) return;
-    data = loaded;
-    token = session.access_token;
-    lastUpdate = new Date();
-    expiry = setTimeout(() => exitSession('Sessão expirada. Entre novamente.'), (session.expires_in - 1) * 1000);
-    $('auth').close();
-    $('toast').hidden = true;
-    banner();
-    navigate('overview');
+    await activateSession(session, g);
   } catch (error) {
     if (g !== generation) return;
     $('loginError').textContent = error.status === 403 ? 'Conta ainda não autorizada para este painel.' :
       session ? 'Não foi possível carregar seus dados.' : 'Não foi possível entrar. Confira seu e-mail e sua senha.';
   } finally {
     if (session?.access_token && session.access_token !== token) api.logout(session.access_token).catch(() => {});
-    if (g === generation) $('signin').disabled = false;
+    if (g === generation) { $('signin').disabled = false; if ($('auth').open) updateGoogleAvailability(); }
   }
 };
 async function refresh() {
@@ -560,3 +611,4 @@ document.addEventListener('keydown', e => {
   }
 });
 render();
+completeGoogleLogin();
