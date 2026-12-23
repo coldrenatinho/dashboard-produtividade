@@ -24,15 +24,19 @@ const googleFlowKey = 'central-google-pkce-v1';
 const googleRedirect = 'https://coldrenatinho.github.io/dashboard-produtividade/';
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 
+const googleOriginAllowed = () => location.origin === new URL(googleRedirect).origin &&
+  ['/dashboard-produtividade/', '/dashboard-produtividade/index.html'].includes(location.pathname);
+
 export async function googleAvailable() {
+  // No OAuth or provider discovery outside the configured production origin.
+  if (!googleOriginAllowed()) return false;
   const settings = await request('/auth/v1/settings', null);
   return settings?.external?.google === true;
 }
 
 // The verifier exists only in this tab, until the callback consumes it.
 export async function beginGoogle() {
-  if (location.origin !== new URL(googleRedirect).origin ||
-      !['/dashboard-produtividade/', '/dashboard-produtividade/index.html'].includes(location.pathname)) throw new Error();
+  if (!googleOriginAllowed()) throw new Error();
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
   sessionStorage.setItem(googleFlowKey, JSON.stringify({ verifier, created: Date.now() }));
