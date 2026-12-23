@@ -1,0 +1,123 @@
+name: Central
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: central-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Painel e MCP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: deno test --node-modules-dir=none --frozen supabase/tests
+
+  site:
+    name: Preparar GitHub Pages
+    needs: testes
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      mode: ${{ steps.pages.outputs.mode }}
+      url: ${{ steps.pages.outputs.url }}
+      index: ${{ steps.pages.outputs.index }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Identificar origem e registrar o conteúdo do commit
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          mode=$(jq -er '.build_type // "legacy"' <<< "$site")
+          case "$mode" in
+            legacy)
+              jq -e '.source.branch == "main" and .source.path == "/docs"' <<< "$site" >/dev/null || {
+                echo "::error::O Pages precisa publicar main /docs ou usar GitHub Actions."
+                exit 1
+              }
+              ;;
+            workflow) ;;
+            *) echo "::error::Modo de publicação desconhecido."; exit 1 ;;
+          esac
+          url=$(jq -er '.html_url | select(test("^https://[^[:space:]?#]+$"))' <<< "$site")
+          index=$(git show "$GITHUB_SHA:docs/index.html" | sha256sum | cut -d' ' -f1)
+          printf 'mode=%s\nurl=%s\nindex=%s\n' "$mode" "$url" "$index" >> "$GITHUB_OUTPUT"
+      # No modo legado, o próprio GitHub publica o conteúdo da pasta docs.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.pages.outputs.mode == 'workflow'
+        with:
+          path: docs
+
+  publicar:
+    name: Publicar GitHub Pages
+    needs: site
+    if: needs.site.outputs.mode == 'workflow'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verificar:
+    name: Verificar painel publicado
+    needs: [site, publicar]
+    if: >-
+      !cancelled() && needs.site.result == 'success' &&
+      (needs.site.outputs.mode == 'legacy' || needs.publicar.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Comparar a página inicial com docs/index.html deste commit
+        env:
+          PAGE_URL: ${{ needs.site.outputs.url }}
+          INDEX: ${{ needs.site.outputs.index }}
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            if curl --proto '=https' -fsSL --compressed --max-time 8 -H 'Cache-Control: no-cache' \
+                "${PAGE_URL%/}/?sha=$GITHUB_SHA&run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&attempt=$attempt" -o index.html &&
+              printf '%s  index.html\n' "$INDEX" | sha256sum --check --status; then
+              echo "Painel verificado em $PAGE_URL"
+              exit 0
+            fi
+            echo "Aguardando propagação do GitHub Pages ($attempt/30)"
+            sleep 20
+          done
+          echo "::error::A página inicial não corresponde ao commit $GITHUB_SHA."
+          exit 1

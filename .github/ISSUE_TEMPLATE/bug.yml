@@ -1,0 +1,36 @@
+name: Relatar falha
+description: Algo no painel ou na integração não funcionou como esperado.
+title: "[Falha] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Use tarefas fictícias. Remova dados pessoais, senhas, tokens e identificadores privados de textos e capturas.
+  - type: dropdown
+    id: componente
+    attributes:
+      label: Onde ocorreu a falha?
+      options:
+        - Painel e atividades
+        - Acesso e sincronização com Supabase
+        - Agentes e MCP
+        - Publicação do site
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir?
+      description: Inclua o modo de acesso, o dispositivo e o navegador ou cliente MCP, se relevante.
+      placeholder: |
+        1. Abrir a demonstração no celular.
+        2. Filtrar as atividades por área.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: O que aconteceu e qual era o resultado esperado?
+    validations:
+      required: true

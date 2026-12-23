@@ -1,0 +1,61 @@
+@font-face {
+  font-family: Inter;
+  src: url(./assets/inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  font: 100%/1.5 Inter, system-ui, sans-serif;
+  color: #1a2031;
+  background: #f7f8fa;
+  --accent: #5146dc;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vw, 48px);
+}
+main {
+  width: min(100%, 32rem);
+  min-width: 0;
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #e2e5ed;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 8px 28px #18224708;
+  overflow-wrap: anywhere;
+}
+.brand { color: var(--accent); font-size: 1.15rem; font-weight: 760; }
+h1 { margin: 16px 0 8px; font-size: clamp(1.45rem, 5vw, 1.8rem); line-height: 1.2; letter-spacing: -.03em; }
+h2 { margin: 20px 0 0; font-size: 1rem; }
+p, ul, dl { font-size: .94rem; color: #50596c; margin: 10px 0; }
+ul { padding-left: 1.1rem; }
+dl { background: #f7f8fc; border-radius: 12px; padding: 16px; margin: 20px 0; }
+dt { font-size: .8rem; font-weight: 600; }
+dd { margin: 0; color: #1a2031; }
+dd + dt { margin-top: 10px; }
+label { display: block; margin: 18px 0 6px; font-weight: 600; font-size: .9rem; }
+input, button {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid #cbd1df;
+  border-radius: 10px;
+  padding: 11px 12px;
+}
+button { border-color: var(--accent); background: var(--accent); color: white; font-weight: 600; cursor: pointer; }
+button.secondary { border-color: #cbd1df; background: white; color: #1a2031; }
+button:disabled { opacity: .65; cursor: wait; }
+button:hover { filter: brightness(.95); }
+:where(input, button, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#actions, #signIn { margin-top: 22px; }
+#actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 10px; }
+#status:empty { margin: 0; }
+#status.error { color: #a12626; }
+a { display: block; margin-top: 18px; text-align: center; color: var(--accent); font-size: .92rem; }

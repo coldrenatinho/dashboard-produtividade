@@ -1,31 +1,145 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://pxueokuqwfuzesnlemzd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Central | Produtividade</title>
-<link rel="stylesheet" href="./styles.css">
-<script type="module" src="./app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://pxueokuqwfuzesnlemzd.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Central · Produtividade</title>
+  <link rel="icon" href="./assets/central.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="brandmark">P</span><div><strong>Central</strong><small>PRODUTIVIDADE PESSOAL</small></div></div><div class="top-actions"><span id="mode" class="pill neutral">Acesso protegido</span><button id="logout" class="secondary" hidden>Sair</button></div></header>
-<main>
-<section id="login" class="welcome">
-<div class="intro"><span class="eyebrow">SEU DIA EM UM SÓ LUGAR</span><h1>Menos ruído.<br>Mais progresso.</h1><p>Visualize prioridades, projetos, estudos, hábitos e automações em uma interface única.</p><div class="security">🔒 Dados privados no Supabase. O site não contém dados pessoais nem armazena suas credenciais.</div></div>
-<div class="login-card"><h2>Acessar painel</h2><p>Use sua conta de autenticação criada especificamente para este painel.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="seu@email.com"><label for="password">Senha</label><input id="password" name="password" type="password" required autocomplete="current-password"><button id="signin" type="submit">Entrar no painel</button></form><p id="loginError" role="alert" class="error"></p><button id="demo" class="secondary full">Ver demonstração com dados fictícios</button><small>O acesso real só funciona depois que sua conta verificada é autorizada no banco.</small></div>
-</section>
-<section id="dashboard" hidden>
-<div class="heading"><div><span class="eyebrow" id="todayDate"></span><h1>Visão geral</h1><p id="updated">Indicadores das suas áreas de vida.</p></div><button id="reload" class="secondary">Atualizar dados</button></div>
-<div id="banner" class="banner" role="status" hidden></div>
-<div class="kpis" id="kpis"></div>
-<div class="columns"><section class="card"><div class="cardhead"><h2>Prioridades de hoje</h2><span id="todayCount" class="pill"></span></div><div id="todayTasks"></div></section><section class="card"><div class="cardhead"><h2>Tarefas por área</h2></div><div id="areas"></div></section></div>
-<section class="card"><div class="cardhead"><h2>Todas as tarefas</h2><div class="filters"><input type="search" id="search" aria-label="Pesquisar tarefa" placeholder="Buscar tarefa"><select id="areaFilter" aria-label="Filtrar área"><option value="">Todas as áreas</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option value="pendente">Pendente</option><option value="em_andamento">Em andamento</option><option value="aguardando">Aguardando</option><option value="concluida">Concluída</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Área</th><th>Prioridade</th><th>Status</th><th>Prazo</th></tr></thead><tbody id="taskTable"></tbody></table></div><small id="taskCount"></small></section>
-<div class="columns"><section class="card"><h2>Projetos e progresso</h2><div id="projects"></div></section><section class="card"><h2>Rotinas e automações</h2><div id="routines"></div></section></div>
-<div class="columns"><section class="card"><h2>Oportunidades</h2><div id="opportunities"></div></section><section class="card"><h2>Hábitos</h2><div id="habits"></div></section></div>
-<footer>Atualizações dependem dos dados no Supabase. A sincronização contínua com Notion e n8n é uma etapa separada.</footer>
-</section>
-</main>
+  <aside id="sidebar">
+    <div class="brand"><img src="./assets/central.svg" width="34" height="34" alt="">Central
+      <button class="icon-btn mobile" id="closeMenu" aria-label="Fechar navegação" data-icon="X"></button>
+    </div>
+    <nav id="pages" aria-label="Principal">
+      <h2>Meu espaço</h2>
+      <button data-page="overview" data-icon="LayoutDashboard">Visão geral</button>
+      <button data-page="tasks" data-icon="ListChecks">Atividades <span id="openCount"></span></button>
+      <button data-page="projects" data-icon="FolderKanban">Projetos</button>
+      <button data-page="habits" data-icon="CircleCheckBig">Hábitos</button>
+      <button data-page="opportunities" data-icon="BriefcaseBusiness">Oportunidades</button>
+      <h2>Automação</h2>
+      <button data-page="agents" data-icon="Bot">Agentes</button>
+      <button data-page="routines" data-icon="Repeat2">Rotinas</button>
+      <button data-page="connections" data-icon="Cable">Integrações</button>
+    </nav>
+    <div class="session">
+      <div id="avatar" aria-hidden="true"></div>
+      <div><strong id="account"></strong><small id="mode"></small></div>
+      <button class="icon-btn" id="logout" data-icon="LogOut" aria-label="Sair" title="Sair" hidden></button>
+    </div>
+  </aside>
+  <div id="workspace">
+    <header>
+      <button class="icon-btn mobile" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir navegação" data-icon="Menu"></button>
+      <label class="search" data-icon="Search">
+        <input type="search" id="search" autocomplete="off" aria-label="Pesquisar atividades" placeholder="Buscar atividades…">
+        <kbd>/</kbd>
+      </label>
+      <span id="sessionInfo" data-icon="CloudOff">Demonstração</span>
+      <button class="secondary" id="login" data-icon="LogIn">Entrar</button>
+      <button class="icon-btn" id="reload" data-icon="RefreshCw" aria-label="Atualizar dados" title="Atualizar dados" hidden></button>
+    </header>
+    <main>
+      <div class="heading">
+        <div><h1 id="title" tabindex="-1">Visão geral</h1><p id="todayDate"></p></div>
+        <button id="newTask" class="primary" data-icon="Plus">Nova atividade</button>
+      </div>
+      <div id="banner" hidden role="alert"></div>
+      <section id="kpis" aria-label="Resumo de atividades"></section>
+      <div id="layout">
+        <section class="card" id="activities">
+          <div class="cardhead">
+            <h2 id="listHeading">Minhas atividades</h2>
+            <button class="secondary" id="filterToggle" data-icon="SlidersHorizontal" aria-expanded="false" aria-controls="filters">Filtros</button>
+          </div>
+          <div id="filters" hidden>
+            <select id="areaFilter" aria-label="Filtrar área"></select>
+            <select id="statusFilter" aria-label="Filtrar status"></select>
+            <select id="agentFilter" aria-label="Filtrar agente"></select>
+            <select id="sort" aria-label="Ordenar atividades">
+              <option value="prazo">Por prazo</option>
+              <option value="prioridade">Por prioridade</option>
+              <option value="titulo">Por título</option>
+            </select>
+            <button class="link" id="clear">Limpar filtros</button>
+          </div>
+          <div id="tabs" role="group" aria-label="Período das atividades">
+            <button data-filter="all">Todas</button>
+            <button data-filter="today">Hoje</button>
+            <button data-filter="late">Atrasadas</button>
+            <button data-filter="done">Concluídas</button>
+          </div>
+          <div class="table-wrap">
+            <table role="table" aria-label="Atividades">
+              <thead role="rowgroup"><tr role="row">
+                <th scope="col" role="columnheader">Atividade</th>
+                <th scope="col" role="columnheader">Prazo</th>
+                <th scope="col" role="columnheader">Prioridade</th>
+                <th scope="col" role="columnheader">Ações</th>
+              </tr></thead>
+              <tbody id="taskTable" role="rowgroup"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <small id="taskCount" role="status"></small>
+            <button id="prev" class="icon-btn" data-icon="ChevronLeft" aria-label="Página anterior"></button>
+            <button id="next" class="icon-btn" data-icon="ChevronRight" aria-label="Próxima página"></button>
+          </div>
+        </section>
+        <div class="rail" id="summary">
+          <section class="card">
+            <div class="cardhead"><h2>Atividades por área</h2></div>
+            <div class="chart" id="chart"></div>
+            <div id="areas"></div>
+          </section>
+          <section class="card">
+            <div class="cardhead"><h2>Agentes</h2><button class="link" data-go="agents">Ver todos</button></div>
+            <div id="shortAgents"></div>
+          </section>
+        </div>
+      </div>
+      <section id="details" hidden></section>
+    </main>
+  </div>
+  <dialog id="auth" aria-labelledby="authTitle">
+    <button class="icon-btn close" data-close data-icon="X" aria-label="Fechar"></button>
+    <img src="./assets/central.svg" width="40" height="40" alt="">
+    <h2 id="authTitle">Entrar na Central</h2>
+    <p>Use sua conta autorizada no Supabase. As atividades da demonstração ficam separadas.</p>
+    <form id="loginForm">
+      <label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="seu@email.com" autofocus></label>
+      <label>Senha<input id="password" type="password" required autocomplete="current-password"></label>
+      <p role="alert" class="error" id="loginError"></p>
+      <button id="signin" class="primary" type="submit">Entrar no painel</button>
+    </form>
+    <button id="demo" class="link" data-close>Continuar na demonstração</button>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="cardhead"><h2 id="editorTitle"></h2><button class="icon-btn" data-close data-icon="X" aria-label="Fechar"></button></div>
+    <p id="temporary">Demonstração com dados fictícios. As alterações duram até você sair ou recarregar a página.</p>
+    <form id="taskForm">
+      <label>Atividade<input id="taskTitle" required maxlength="300" placeholder="O que precisa ser feito?" autofocus></label>
+      <div class="pair">
+        <label>Área<select id="taskArea" required></select></label>
+        <label>Projeto<select id="taskProject"></select></label>
+        <label>Prioridade<select id="priority"><option value="1">Alta</option><option value="2" selected>Média</option><option value="3">Baixa</option></select></label>
+        <label>Status<select id="taskStatus"></select></label>
+        <label>Prazo<input id="due" type="date" min="0001-01-01" max="9999-12-31"></label>
+        <label>Minutos previstos<input id="estimate" type="number" min="1" max="10080" placeholder="Opcional"></label>
+      </div>
+      <label>Agente responsável<input id="agent" maxlength="80" list="names" placeholder="Nome do agente ou deixe em branco"></label>
+      <datalist id="names"></datalist>
+      <small>A atribuição organiza a fila do agente. A execução depende da conexão MCP e das instruções dadas a ele.</small>
+      <p role="alert" class="error" id="saveError"></p>
+      <div class="actions"><button class="secondary" type="button" data-close>Cancelar</button><button id="save" class="primary" type="submit">Salvar atividade</button></div>
+    </form>
+  </dialog>
+  <dialog id="drawer" aria-label="Navegação"></dialog>
+  <div role="status" id="toast" hidden></div>
 </body>
 </html>

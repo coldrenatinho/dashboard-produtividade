@@ -1,0 +1,29 @@
+name: Sugerir melhoria
+description: Proponha uma mudança no painel, nos agentes ou nas integrações.
+title: "[Melhoria] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Use exemplos fictícios e omita dados pessoais ou credenciais.
+  - type: textarea
+    id: necessidade
+    attributes:
+      label: Que dificuldade você encontrou?
+      description: Descreva o que queria fazer e em qual etapa surgiu a dificuldade.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que mudaria?
+      placeholder: Quero filtrar as atividades pelo agente responsável no celular.
+    validations:
+      required: true
+  - type: textarea
+    id: verificacao
+    attributes:
+      label: Como verificar se a melhoria funciona?
+      placeholder: Ao selecionar um agente, a lista mostra somente as atividades atribuídas a ele.
+    validations:
+      required: true

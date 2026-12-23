@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://pxueokuqwfuzesnlemzd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Conectar o ChatGPT | Central</title>
+  <link rel="stylesheet" href="./consent.css">
+  <script type="module" src="./consent.js"></script>
+</head>
+<body>
+  <main>
+    <div class="brand">Central</div>
+    <h1 id="title" tabindex="-1">Conectar o ChatGPT</h1>
+    <noscript>Ative o JavaScript para revisar a solicitação de acesso.</noscript>
+    <form id="login" method="post" hidden>
+      <p>Entre com sua conta da Central para revisar o acesso solicitado pelo ChatGPT e seus Dots.</p>
+      <label for="email">E-mail</label>
+      <input type="email" id="email" required autocomplete="username">
+      <label for="password">Senha</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <button id="signIn">Revisar solicitação</button>
+    </form>
+    <section id="review" hidden>
+      <p>Prossiga apenas se você iniciou esta conexão no ChatGPT.</p>
+      <dl>
+        <dt>Conta da Central</dt><dd id="account"></dd>
+        <dt>Aplicativo</dt><dd id="client" dir="auto"></dd>
+        <dt>Identificador do cliente</dt><dd id="clientId"></dd>
+        <dt>Destino da autorização</dt><dd id="destination"></dd>
+        <dt>Permissões da conta</dt><dd id="scopes"></dd>
+      </dl>
+      <h2>O que os agentes poderão fazer</h2>
+      <ul>
+        <li>Consultar atividades, áreas, projetos e rotinas.</li>
+        <li>Criar, editar, atribuir e concluir atividades.</li>
+      </ul>
+      <p>O acesso segue as permissões da sua conta no Supabase e pode continuar após fechar esta página.</p>
+    </section>
+    <p id="previous" hidden>Você já autorizou esta conexão. Continue para voltar ao ChatGPT. Cancelar agora mantém a autorização anterior.</p>
+    <p id="status" role="status"></p>
+    <div id="actions" hidden>
+      <button id="deny" class="secondary">Recusar</button>
+      <button id="approve">Autorizar</button>
+    </div>
+    <a id="back" href="./">Voltar à Central</a>
+  </main>
+</body>
+</html>
