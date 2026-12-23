@@ -1,17 +1,13 @@
-<<<<<<< HEAD
 {
   "name": "central-produtividade",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "dev": "python3 -m http.server 4173 --bind 127.0.0.1 --directory docs"
+    "dev": "python3 -m http.server 4173 --bind 127.0.0.1 --directory docs",
+    "check": "node --check docs/app.js && node --check docs/api.js && node --check docs/activities.js && node --check docs/tasks.js"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1"
   }
 }
-=======
-{"name":"dashboard-produtividade","private":true,"version":"1.1.0","type":"module","engines":{"node":">=22"},"scripts":{"test":"node --test","check":"node --check docs/app.js && node --check docs/tasks.js"}}
-
->>>>>>> origin/main
