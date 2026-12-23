@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T21:14:32.922Z",
+  "updatedAt": "2026-12-23T22:24:45.720Z",
   "items": [
     {
       "title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
@@ -50,10 +50,28 @@
       "at": "2026-12-17T18:30:00.000Z"
     },
     {
-      "title": "Introducing Amazon VPC SSE connect for AWS Transit Gateway and AWS Cloud WAN",
+      "title": "AWS Ops Agent for FinOps (preview): Analyze costs across your organization in AWS Organizations and ask cost questions from AWS Ops Agent",
       "source": "AWS",
-      "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-amazon-vpc-sse-connect-for-aws-transit-gateway-and-aws-cloud-wan/",
-      "at": "2026-12-14"
+      "url": "https://aws.amazon.com/blogs/aws/aws-ops-agent-for-finops-preview-analyze-costs-across-your-organization-in-aws-organizations-and-ask-cost-questions-from-aws-ops-agent/",
+      "at": "2026-12-14T16:30:02.000Z"
+    },
+    {
+      "title": "AWS helps agents do more with your data",
+      "source": "AWS",
+      "url": "https://aws.amazon.com/blogs/aws/aws-helps-agents-do-more-with-your-data/",
+      "at": "2026-12-02T16:31:02.000Z"
+    },
+    {
+      "title": "AWS builds for more ambitious agents",
+      "source": "AWS",
+      "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/",
+      "at": "2026-12-01T17:52:24.000Z"
+    },
+    {
+      "title": "AWS is making a higher standard of security possible",
+      "source": "AWS",
+      "url": "https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/",
+      "at": "2026-12-01T16:32:44.000Z"
     }
   ]
 }
