@@ -1,0 +1,59 @@
+{
+  "updatedAt": "2026-12-23T21:14:32.922Z",
+  "items": [
+    {
+      "title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
+      "source": "Cloudflare",
+      "url": "https://blog.cloudflare.com/tepd-disaggregation/",
+      "at": "2026-12-23T20:11:04.000Z"
+    },
+    {
+      "title": "Introducing Autonomous WAF: The attack is in the pattern",
+      "source": "Cloudflare",
+      "url": "https://blog.cloudflare.com/autonomous-waf/",
+      "at": "2026-12-22T20:50:57.000Z"
+    },
+    {
+      "title": "Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)",
+      "source": "Kubernetes",
+      "url": "https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/",
+      "at": "2026-12-22T18:30:00.000Z"
+    },
+    {
+      "title": "How we built UDP flood protection for Cloudflare Realtime",
+      "source": "Cloudflare",
+      "url": "https://blog.cloudflare.com/dos-protection-stun-turn/",
+      "at": "2026-12-22T18:28:16.000Z"
+    },
+    {
+      "title": "Lessons from the front lines: Defending against AI-powered cyber attacks",
+      "source": "Cloudflare",
+      "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/",
+      "at": "2026-12-22T17:10:18.000Z"
+    },
+    {
+      "title": "Kubernetes v1.38: kubectl user preferences (kuberc) are now stable",
+      "source": "Kubernetes",
+      "url": "https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/",
+      "at": "2026-12-21T18:30:00.000Z"
+    },
+    {
+      "title": "Kubernetes v1.38: A Better Way to Configure File Owner of Volume Files",
+      "source": "Kubernetes",
+      "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/",
+      "at": "2026-12-18T18:30:00.000Z"
+    },
+    {
+      "title": "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta",
+      "source": "Kubernetes",
+      "url": "https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/",
+      "at": "2026-12-17T18:30:00.000Z"
+    },
+    {
+      "title": "Introducing Amazon VPC SSE connect for AWS Transit Gateway and AWS Cloud WAN",
+      "source": "AWS",
+      "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-amazon-vpc-sse-connect-for-aws-transit-gateway-and-aws-cloud-wan/",
+      "at": "2026-12-14"
+    }
+  ]
+}

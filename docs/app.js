@@ -233,6 +233,49 @@ function agentRows() {
     return entry(name, pending + ' em aberto de ' + total, '', () => showGroup('agentFilter', name), 'Bot');
   });
 }
+
+const NEWS_HOSTS = { Kubernetes: 'kubernetes.io', AWS: 'aws.amazon.com', Cloudflare: 'blog.cloudflare.com' };
+let newsPromise;
+function loadNews(container) {
+  // Public static data only; never attach an authentication token or cookies.
+  newsPromise ??= fetch('./news.json', { credentials: 'omit', cache: 'no-cache', redirect: 'error', signal: AbortSignal.timeout(6000) })
+    .then(async response => {
+      if (!response.ok) throw new Error();
+      const snapshot = await response.json();
+      if (!Array.isArray(snapshot.items)) throw new Error();
+      const items = snapshot.items.slice(0, 12).flatMap(item => {
+        if (!item || typeof item.title !== 'string' || !item.title.trim() ||
+            !Object.hasOwn(NEWS_HOSTS, item.source)) return [];
+        let url;
+        try { url = new URL(item.url); } catch { return []; }
+        const at = new Date(item.at);
+        if (url.protocol !== 'https:' || url.hostname !== NEWS_HOSTS[item.source] || url.username || url.password ||
+            !Number.isFinite(at.valueOf()) || at > new Date()) return [];
+        return [{ title: item.title.trim().slice(0, 240), source: item.source, url: url.href, at }];
+      });
+      return { items, timestamp: new Date(snapshot.updatedAt) };
+    }).catch(() => { newsPromise = null; return null; });
+  newsPromise.then(snapshot => {
+    if (!container.isConnected) return;
+    if (!snapshot?.items.length) {
+      container.replaceChildren(el('p', 'Notícias indisponíveis agora. Consulte as fontes oficiais abaixo.'));
+      return;
+    }
+    const formatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: zone });
+    const validTimestamp = Number.isFinite(snapshot.timestamp.valueOf()) && snapshot.timestamp <= new Date();
+    const info = el('p', validTimestamp ? 'Última atualização do conteúdo: ' + formatter.format(snapshot.timestamp) :
+      'Último conteúdo disponível.');
+    const cards = snapshot.items.map(item => {
+      const row = el('div', '', 'newsSource');
+      const a = el('a', item.title);
+      a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      row.append(a, el('p', item.source + ' · ' + formatter.format(item.at)));
+      return row;
+    });
+    container.replaceChildren(info, ...cards);
+  });
+}
+
 function renderDetails() {
   const details = $('details');
   details.replaceChildren();
@@ -279,7 +322,11 @@ function renderDetails() {
       link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       item.append(link, el('p', desc)); return item;
     });
-    panel('Fontes oficiais', el('p', 'Curadoria de fontes. A atualização automática ainda não está ativa.'), ...items);
+    const feed = el('div');
+    feed.append(el('p', 'Carregando notícias públicas…'));
+    panel('Últimas notícias', feed);
+    loadNews(feed);
+    panel('Fontes oficiais', el('p', 'Acompanhe as fontes originais. O painel mantém o último conteúdo disponível se uma fonte falhar.'), ...items);
   }
   if (view === 'connections') {
     const url = el('input');
