@@ -1,6 +1,44 @@
-# Central de produtividade
+# Central de Produtividade
+
+[![Demonstração](https://img.shields.io/badge/Demonstração-GitHub%20Pages-2088FF?logo=github)](https://coldrenatinho.github.io/dashboard-produtividade/) [![Portfólio](https://img.shields.io/badge/Portfólio-Renato%20Araújo-138A72)](https://renato-araujo-infra-devops.coldrenatinho.chatgpt.site/)
+
+**[Acessar demonstração online](https://coldrenatinho.github.io/dashboard-produtividade/)**
+
+Projeto de portfólio de Renato Araújo, com foco em automação, desenvolvimento de ferramentas internas, segurança de dados e entrega contínua.
 
 Dashboard estático para GitHub Pages com acesso restrito via Supabase Auth, em português e responsivo. O modo de demonstração utiliza somente dados fictícios. O modo real depende de configuração e validação da conta do proprietário no Supabase.
+
+## Funcionalidades
+
+- Visão geral de tarefas, projetos, hábitos e rotinas.
+- Gestão de atividades por área e acompanhamento privado de oportunidades.
+- Demonstração pública com dados fictícios, separada do ambiente autenticado.
+- Supabase Auth, PostgreSQL com RLS e operações RPC para tarefas.
+- Curadoria de notícias, painel de integrações e testes automatizados.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  A[GitHub Pages: HTML / CSS / JS] --> B[Supabase Auth]
+  A --> C[API e RPC]
+  B --> C
+  C --> D[PostgreSQL + RLS]
+  E[GitHub Actions] --> F[Node.js + Playwright]
+  F --> A
+```
+
+## Executar localmente
+
+Requisitos: Node.js, npm e Python 3.
+
+```bash
+npm ci
+npm run check
+npm run dev
+```
+
+Abra http://127.0.0.1:4173. Para os testes de navegador, instale o Chromium com `npx playwright install chromium` e execute `npm test`.
 
 ## Implantação
 No GitHub Pages, escolha **Deploy from a branch**, branch `main`, pasta `/docs`.
