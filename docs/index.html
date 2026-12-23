@@ -11,7 +11,6 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-<<<<<<< HEAD
   <aside id="sidebar">
     <div class="brand"><img src="./assets/central.svg" width="34" height="34" alt="">Central
       <button class="icon-btn mobile" id="closeMenu" aria-label="Fechar navegação" data-icon="X"></button>
@@ -22,7 +21,8 @@
       <button data-page="tasks" data-icon="ListChecks">Atividades <span id="openCount"></span></button>
       <button data-page="projects" data-icon="FolderKanban">Projetos</button>
       <button data-page="habits" data-icon="CircleCheckBig">Hábitos</button>
-      <button data-page="opportunities" data-icon="BriefcaseBusiness">Oportunidades</button>
+      <button data-page="opportunities" data-icon="BriefcaseBusiness">Vagas e candidaturas</button>
+      <button data-page="news">Notícias de tecnologia</button>
       <h2>Automação</h2>
       <button data-page="agents" data-icon="Bot">Agentes</button>
       <button data-page="routines" data-icon="Repeat2">Rotinas</button>
@@ -142,26 +142,6 @@
   </dialog>
   <dialog id="drawer" aria-label="Navegação"></dialog>
   <div role="status" id="toast" hidden></div>
-=======
-<header class="top"><div class="brand"><span class="brandmark">P</span><div><strong>Central</strong><small>PRODUTIVIDADE PESSOAL</small></div></div><div class="top-actions"><span id="mode" class="pill neutral">Acesso protegido</span><button id="logout" class="secondary" hidden>Sair</button></div></header>
-<main>
-<section id="login" class="welcome">
-<div class="intro"><span class="eyebrow">SEU DIA EM UM SÓ LUGAR</span><h1>Menos ruído.<br>Mais progresso.</h1><p>Visualize prioridades, projetos, estudos, hábitos e automações em uma interface única.</p><div class="security">🔒 Dados privados no Supabase. O site não contém dados pessoais nem armazena suas credenciais.</div></div>
-<div class="login-card"><h2>Acessar painel</h2><p>Use sua conta de autenticação criada especificamente para este painel.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="seu@email.com"><label for="password">Senha</label><input id="password" name="password" type="password" required autocomplete="current-password"><button id="signin" type="submit">Entrar no painel</button></form><p id="loginError" role="alert" class="error"></p><button id="demo" class="secondary full">Ver demonstração com dados fictícios</button><small>O acesso real só funciona depois que sua conta verificada é autorizada no banco.</small></div>
-</section>
-<section id="dashboard" hidden>
-<div class="heading"><div><span class="eyebrow" id="todayDate"></span><h1>Visão geral</h1><p id="updated">Indicadores das suas áreas de vida.</p></div><button id="reload" class="secondary">Atualizar dados</button></div>
-<div id="banner" class="banner" role="status" hidden></div><nav class="section-nav" aria-label="Seções do painel"><a href="#taskSection">Tarefas</a><a href="#jobsSection">Vagas e candidaturas</a><a href="#newsSection">Notícias de TI</a></nav>
-<div class="kpis" id="kpis"></div>
-<div class="columns"><section class="card"><div class="cardhead"><h2>Prioridades de hoje</h2><span id="todayCount" class="pill"></span></div><div id="todayTasks"></div></section><section class="card"><div class="cardhead"><h2>Tarefas por área</h2></div><div id="areas"></div></section></div>
-<section class="card" id="taskSection"><div class="cardhead"><h2>Todas as tarefas</h2><button id="newTask" type="button">+ Nova tarefa</button><div class="filters"><input type="search" id="search" aria-label="Pesquisar tarefa" placeholder="Buscar tarefa"><select id="areaFilter" aria-label="Filtrar área"><option value="">Todas as áreas</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option value="pendente">Pendente</option><option value="em_andamento">Em andamento</option><option value="aguardando">Aguardando</option><option value="concluida">Concluída</option><option value="cancelada">Cancelada</option></select></div></div><p id="taskFeedback" class="task-feedback" role="status" aria-live="polite"></p><div id="taskEditor" class="task-editor" hidden><h3 id="taskEditorTitle">Nova tarefa</h3><form id="taskEditorForm"><div class="editor-grid"><label class="wide" for="taskTitle">Título<input id="taskTitle" required maxlength="180" autocomplete="off" placeholder="Qual é a próxima ação?"></label><label for="taskArea">Área<select id="taskArea" required></select></label><label for="taskProject">Projeto<select id="taskProject"></select></label><label for="taskPriority">Prioridade<select id="taskPriority"><option value="1">P1 — Alta</option><option value="2" selected>P2 — Média</option><option value="3">P3 — Baixa</option></select></label><label for="taskStatus">Status<select id="taskStatus"><option value="pendente">Pendente</option><option value="em_andamento">Em andamento</option><option value="aguardando">Aguardando</option><option value="concluida">Concluída</option><option value="cancelada">Cancelada (preserva histórico)</option></select></label><label for="taskDue">Prazo<input id="taskDue" type="date"></label><label for="taskEstimate">Estimativa em minutos<input id="taskEstimate" type="number" min="1" max="10080" step="1"></label><label class="wide" for="taskAgent">Agente / responsável (opcional)<input id="taskAgent" maxlength="80" autocomplete="off"></label></div><p>Cancelar uma tarefa mantém o registro e permite reativá-la depois.</p><p id="taskEditorError" class="error" role="alert"></p><div class="editor-actions"><button id="taskSave" type="submit">Salvar tarefa</button><button id="taskClose" class="secondary" type="button">Fechar</button></div></form></div><div class="table-wrap"><table><thead><tr><th>Tarefa</th><th>Área</th><th>Prioridade</th><th>Status</th><th>Prazo</th><th>Ações</th></tr></thead><tbody id="taskTable"></tbody></table></div><small id="taskCount"></small></section>
-<div class="columns"><section class="card"><h2>Projetos e progresso</h2><div id="projects"></div></section><section class="card"><h2>Rotinas e automações</h2><div id="routines"></div></section></div>
-<section class="card" id="jobsSection"><div class="cardhead"><h2>Vagas e candidaturas</h2><span id="opportunityCount" class="pill neutral"></span></div><p class="section-description">Acompanhe o status e os próximos prazos de oportunidades registradas no Supabase.</p><div id="opportunities"></div></section>
-<section class="card" id="newsSection"><div class="cardhead"><h2>Notícias de TI, Cloud &amp; DevOps</h2><span class="pill neutral">Curadoria de 23/12/2026</span></div><p class="section-description">Destaques de fontes oficiais. Curadoria manual; não é um feed em tempo real.</p><div class="news-grid"><article class="news-item"><span class="eyebrow">SEGURANÇA · 22 DEZ</span><h3>Cloudflare apresenta Autonomous WAF</h3><p>Nova capacidade para detectar anomalias de tráfego e ataques que se desenvolvem ao longo do tempo.</p><a href="https://blog.cloudflare.com/autonomous-waf/" target="_blank" rel="noopener noreferrer">Ler no Cloudflare Blog ↗</a></article><article class="news-item"><span class="eyebrow">KUBERNETES · 16 DEZ</span><h3>Kubernetes 1.38 lançado</h3><p>A versão apresenta novas capacidades e mudanças na administração de clusters.</p><a href="https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/" target="_blank" rel="noopener noreferrer">Ler no Kubernetes Blog ↗</a></article><article class="news-item"><span class="eyebrow">CLOUD NETWORKING · 14 DEZ</span><h3>AWS apresenta VPC SSE Connect</h3><p>Integração de provedores Security Service Edge às redes Transit Gateway e Cloud WAN.</p><a href="https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-amazon-vpc-sse-connect-for-aws-transit-gateway-and-aws-cloud-wan/" target="_blank" rel="noopener noreferrer">Ler no AWS Blog ↗</a></article></div></section><section class="card"><h2>Hábitos</h2><div id="habits"></div></section>
-<footer>Atualizações dependem dos dados no Supabase. A sincronização contínua com Notion e n8n é uma etapa separada.</footer>
-</section>
-</main>
->>>>>>> origin/main
 </body>
 </html>
 
