@@ -1,11 +1,17 @@
 {
-  "updatedAt": "2026-12-23T22:24:45.720Z",
+  "updatedAt": "2026-12-24T19:00:45.904Z",
   "items": [
     {
       "title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
       "source": "Cloudflare",
       "url": "https://blog.cloudflare.com/tepd-disaggregation/",
       "at": "2026-12-23T20:11:04.000Z"
+    },
+    {
+      "title": "Kubernetes v1.38: Per-Pod PID Limits in Alpha",
+      "source": "Kubernetes",
+      "url": "https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/",
+      "at": "2026-12-23T18:30:00.000Z"
     },
     {
       "title": "Introducing Autonomous WAF: The attack is in the pattern",
@@ -42,12 +48,6 @@
       "source": "Kubernetes",
       "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/",
       "at": "2026-12-18T18:30:00.000Z"
-    },
-    {
-      "title": "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta",
-      "source": "Kubernetes",
-      "url": "https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/",
-      "at": "2026-12-17T18:30:00.000Z"
     },
     {
       "title": "AWS Ops Agent for FinOps (preview): Analyze costs across your organization in AWS Organizations and ask cost questions from AWS Ops Agent",
